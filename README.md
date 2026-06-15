@@ -1,5 +1,7 @@
 # patternbox
 
+> the 5 major and pentatonic scales for bass guitar
+
 ## Project Setup
 
 ```sh

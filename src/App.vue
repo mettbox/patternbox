@@ -14,7 +14,7 @@
   </main>
 
   <footer>
-    <a href="https://github.com/mettbox">Maik Mettenheimer</a>
+    <a href="https://github.com/mettbox/patternbox">Maik Mettenheimer</a>
   </footer>
 </template>
 
