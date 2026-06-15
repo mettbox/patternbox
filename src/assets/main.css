@@ -2,19 +2,31 @@
 
 header, footer {
   padding: 1rem;
-  line-height: 1.5;
+  line-height: 1;
   text-align: center;
-  font-weight: bold;
+  position: sticky;
+  z-index: 10;
 }
 
 header {
   background-color: var(--color-note);
   color: var(--color-background);
+  padding: 0.5rem 1rem;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header .title {
+  font-size: 1rem;
+  font-weight: bold;
 }
 
 footer {
   background-color: var(--color-note-muted);
   color: var(--color-background);
+  bottom: 0;
 }
 
 main {

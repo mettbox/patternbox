@@ -1,6 +1,8 @@
 <template>
   <header>
-    5 Major/Pentatonic Patterns for Bass Guitar
+    <Logo />
+    <div class="title">PatternBox</div>
+    <Github />
   </header>
 
   <main>
@@ -10,16 +12,19 @@
     <Pattern title="Pattern 2" :pattern="pattern2" :display="legendValues"/>
     <Pattern title="Pattern 3" :pattern="pattern3" :display="legendValues"/>
 
-    <Legend :values="legendValues" @change="onLegendChange" />
+    <!-- <Legend :values="legendValues" @change="onLegendChange" /> -->
   </main>
 
   <footer>
-    <a href="https://github.com/mettbox/patternbox">Maik Mettenheimer</a>
+    <!-- <a href="https://github.com/mettbox/patternbox">Maik Mettenheimer</a> -->
+     <Legend :values="legendValues" @change="onLegendChange" />
   </footer>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import Logo from './components/Logo.vue';
+import Github from './components/Github.vue';
 import Pattern from './components/Pattern.vue'
 import Legend from './components/Legend.vue';
 

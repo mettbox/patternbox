@@ -89,6 +89,7 @@ label {
   display: grid;
   place-content: center;
   cursor: pointer;
+  border: 1px solid var(--color-note);
 }
 
 .legend-shape::before {
