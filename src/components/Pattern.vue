@@ -1,62 +1,69 @@
 <template>
   <div class="bass-fretboard" ref="fretboardEl">
-    <div v-if="title" class="fretboard-title">{{ title }}</div>
     <div
-      class="board-container"
-      :style="{
-        width: w + 'px',
-        height: h + 'px',
-        transform: `scale(${scale})`,
-        transformOrigin: 'top left',
-        alignSelf: 'flex-start',
-        marginLeft: boardOffsetLeft + 'px',
-        marginBottom: h * (scale - 1) + 'px',
-      }"
+      class="board-frame"
+      :style="{ width: w * scale + 'px', height: h * scale + 'px' }"
     >
-
-      <svg
-        class="board-svg"
-        :width="w"
-        :height="h"
-        :viewBox="`0 0 ${w} ${h}`"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <!-- Strings (horizontal lines) -->
-        <line
-          v-for="s in string"
-          :key="`string-${s}`"
-          :x1="PAD_LEFT"
-          :y1="strY(s - 1)"
-          :x2="PAD_LEFT + frets * CELL_W"
-          :y2="strY(s - 1)"
-          stroke="#333"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-
-        <!-- Frets (vertical lines, only between first and last string) -->
-        <line
-          v-for="f in frets + 1"
-          :key="`fret-${f}`"
-          :x1="fretX(f - 1)"
-          :y1="strY(0)"
-          :x2="fretX(f - 1)"
-          :y2="strY(string - 1)"
-          stroke="#333"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>
-
-      <!-- Notes -->
       <div
-        v-for="note in notes"
-        :key="`note-${note.si}-${note.fi}`"
-        class="note"
-        :class="note.cssClass"
-        :style="{ left: note.cx + 'px', top: note.cy + 'px' }"
+        class="board-container"
+        :style="{
+          width: w + 'px',
+          height: h + 'px',
+          transform: `scale(${scale})`,
+        }"
       >
-        {{ note.dot }}
+        <div
+          v-if="label"
+          class="fretboard-label"
+          :style="{ width: LABEL_W + 'px' }"
+        >
+          {{ label }}
+        </div>
+
+        <svg
+          class="board-svg"
+          :width="w"
+          :height="h"
+          :viewBox="`0 0 ${w} ${h}`"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- Strings (horizontal lines) -->
+          <line
+            v-for="s in string"
+            :key="`string-${s}`"
+            :x1="fretX(0)"
+            :y1="strY(s - 1)"
+            :x2="fretX(frets)"
+            :y2="strY(s - 1)"
+            stroke="#333"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+
+          <!-- Frets (vertical lines, only between first and last string) -->
+          <line
+            v-for="f in frets + 1"
+            :key="`fret-${f}`"
+            :x1="fretX(f - 1)"
+            :y1="strY(0)"
+            :x2="fretX(f - 1)"
+            :y2="strY(string - 1)"
+            stroke="#333"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <!-- Notes -->
+        <div
+          v-for="note in notes"
+          :key="`note-${note.si}-${note.fi}`"
+          class="note"
+          :class="note.cssClass"
+          :style="{ left: note.cx + 'px', top: note.cy + 'px' }"
+        >
+          {{ note.dot }}
+        </div>
       </div>
     </div>
   </div>
@@ -64,6 +71,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import type { LegendValues } from '../types'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -73,8 +81,10 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
  * A single fret value:
  *   "1"-"4"       -> scale note, black (round)
  *   ".1"-".4"     -> extra note, gray (round)
- *   "[1]"-"[4]"   -> root note, black (square)
- *   ".[1]"-".[4]" -> root note, gray (square)
+ *   "[1]"-"[4]"   -> major root note, black (square)
+ *   ".[1]"-".[4]" -> major root note, gray (square)
+ *   "{1}"-"{4}"   -> minor root note, black (diamond)
+ *   ".{1}"-".{4}" -> minor root note, gray (diamond)
  *   ""            -> empty fret
  */
 type FretValue = string
@@ -87,24 +97,21 @@ type PatternRow = FretValue[]
 
 const props = defineProps<{
   pattern: PatternRow[]
-  title?: string
-  display: {
-    root: boolean
-    pentatonic: boolean
-    major: boolean
-  }
+  label?: string
+  display: LegendValues
 }>()
 
 // ---------------------------------------------------------------------------
 // Layout constants
 // ---------------------------------------------------------------------------
 
-const CELL_W    = 90
-const CELL_H    = 54
-const PAD_LEFT  = 36
-const PAD_RIGHT = 36
-const PAD_TOP   = 32
-const PAD_BOT   = 32
+const CELL_W    = 52
+const CELL_H    = 30
+const LABEL_W   = 32
+const PAD_LEFT  = 20
+const PAD_RIGHT = 20
+const PAD_TOP   = 18
+const PAD_BOT   = 18
 
 // ---------------------------------------------------------------------------
 // Derived dimensions
@@ -113,24 +120,27 @@ const PAD_BOT   = 32
 const string = computed(() => props.pattern.length)
 const frets  = computed(() => props.pattern[0]?.length ?? 0)
 
-const w = computed(() => PAD_LEFT + frets.value * CELL_W + PAD_RIGHT)
-const h = computed(() => PAD_TOP  + (string.value - 1) * CELL_H + PAD_BOT)
+const labelWidth = computed(() => (props.label ? LABEL_W : 0))
+
+const w = computed(() => labelWidth.value + PAD_LEFT + frets.value * CELL_W + PAD_RIGHT)
+const h = computed(() => PAD_TOP + (string.value - 1) * CELL_H + PAD_BOT)
 
 // ---------------------------------------------------------------------------
-// Responsive scaling
+// Responsive scaling (fits the board into the element's width and height)
 // ---------------------------------------------------------------------------
 
 const REM = 16
 
 const fretboardEl = ref<HTMLElement | null>(null)
-const containerWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 9999)
+const availableWidth  = ref(Infinity)
+const availableHeight = ref(Infinity)
 
 const scale = computed(() =>
-  Math.min(1, Math.max(0, (containerWidth.value - 2 * REM) / w.value))
-)
-
-const boardOffsetLeft = computed(() =>
-  (containerWidth.value - w.value * scale.value) / 2
+  Math.max(0, Math.min(
+    1,
+    (availableWidth.value - 2 * REM) / w.value,
+    availableHeight.value / h.value,
+  ))
 )
 
 let ro: ResizeObserver | null = null
@@ -138,7 +148,9 @@ let ro: ResizeObserver | null = null
 onMounted(() => {
   if (!fretboardEl.value) return
   ro = new ResizeObserver(([entry]) => {
-    if (entry) containerWidth.value = entry.contentRect.width
+    if (!entry) return
+    availableWidth.value  = entry.contentRect.width
+    availableHeight.value = entry.contentRect.height
   })
   ro.observe(fretboardEl.value)
 })
@@ -150,7 +162,7 @@ onUnmounted(() => ro?.disconnect())
 // ---------------------------------------------------------------------------
 
 function fretX(fret: number): number {
-  return PAD_LEFT + fret * CELL_W
+  return labelWidth.value + PAD_LEFT + fret * CELL_W
 }
 
 function strY(s: number): number {
@@ -161,18 +173,32 @@ function strY(s: number): number {
 // Note parsing
 // ---------------------------------------------------------------------------
 
+type RootType = 'major' | 'minor' | null
+
 interface ParsedNote {
   grey: boolean
-  root: boolean
+  root: RootType
   dot:  string
+}
+
+function parseRoot(value: string): RootType {
+  if (value.startsWith('[') && value.endsWith(']')) return 'major'
+  if (value.startsWith('{') && value.endsWith('}')) return 'minor'
+  return null
 }
 
 function parseNote(val: FretValue): ParsedNote {
   const grey  = val.startsWith('.')
   const clean = grey ? val.slice(1) : val
-  const root  = clean.startsWith('[') && clean.endsWith(']')
+  const root  = parseRoot(clean)
   const dot   = root ? clean.slice(1, -1) : clean
   return { grey, root, dot }
+}
+
+function noteShape(root: RootType): 'root' | 'minor' | 'normal' {
+  if (root === 'major' && props.display.rootMajor) return 'root'
+  if (root === 'minor' && props.display.rootMinor) return 'minor'
+  return 'normal'
 }
 
 interface NoteViewModel {
@@ -197,13 +223,9 @@ const notes = computed<NoteViewModel[]>(() => {
       if (parsed.grey && hideGrey) return
 
       const grey = parsed.grey && showGrey
-      const { root, dot } = parsed
+      const cssClass = `note-${noteShape(parsed.root)}${grey ? '-grey' : ''}`
 
-      let cssClass: string
-      if (root && props.display?.root) cssClass = grey ? 'note-root-grey'   : 'note-root'
-      else      cssClass = grey ? 'note-normal-grey' : 'note-normal'
-
-      result.push({ si, fi, dot, cssClass,
+      result.push({ si, fi, dot: parsed.dot, cssClass,
         cx: fretX(fi) + CELL_W / 2,
         cy: strY(si),
       })
@@ -217,23 +239,43 @@ const notes = computed<NoteViewModel[]>(() => {
 <style scoped>
 .bass-fretboard {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  margin-bottom: 2rem;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease-in-out;
 }
 
-.fretboard-title {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-heading);
-  margin-bottom: 0.75rem;
+.bass-fretboard.dimmed {
+  opacity: 0.25;
+}
+
+.board-frame {
+  position: relative;
 }
 
 .board-container {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+.fretboard-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-heading);
 }
 
 .board-svg {
@@ -242,19 +284,28 @@ const notes = computed<NoteViewModel[]>(() => {
 
 .note {
   position: absolute;
-  width:  42px;
-  height: 42px;
+  width:  24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--color-background);
   transform: translate(-50%, -50%);
 }
 
+.note-minor,
+.note-minor-grey {
+  width:  29px;
+  height: 29px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
 .note-normal      { background: var(--color-note);       border-radius: 50%; }
-.note-root        { background: var(--color-note);       border-radius: 5px; }
+.note-root        { background: var(--color-note);       border-radius: 4px; }
+.note-minor       { background: var(--color-note); }
 .note-normal-grey { background: var(--color-note-muted); border-radius: 50%; }
-.note-root-grey   { background: var(--color-note-muted); border-radius: 5px; }
+.note-root-grey   { background: var(--color-note-muted); border-radius: 4px; }
+.note-minor-grey  { background: var(--color-note-muted); }
 </style>

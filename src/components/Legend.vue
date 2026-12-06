@@ -1,44 +1,54 @@
 <template>
   <div class="legend">
-    <div class="legend-item">
-      <input
-        id="root"
-        class="legend-shape root"
-        type="checkbox"
-        :checked="props.values.root"
-        @change="onChange('root', $event)"
-      />
-      <label for="root">Root</label>
+    <div class="legend-group">
+      <div class="legend-item">
+        <input
+          id="root-major"
+          class="legend-shape root"
+          type="checkbox"
+          :checked="props.values.rootMajor"
+          @change="onChange('rootMajor', $event)"
+        />
+        <label for="root-major">Root Major</label>
+      </div>
+      <div class="legend-item">
+        <input
+          id="root-minor"
+          class="legend-shape minor"
+          type="checkbox"
+          :checked="props.values.rootMinor"
+          @change="onChange('rootMinor', $event)"
+        />
+        <label for="root-minor">Root Minor</label>
+      </div>
     </div>
-    <div class="legend-item">
-      <input
-        id="pentatonic"
-        class="legend-shape"
-        type="checkbox"
-        :checked="props.values.pentatonic"
-        @change="onChange('pentatonic', $event)"
-      />
-      <label for="pentatonic">Pentatonic</label>
-    </div>
-    <div class="legend-item">
-      <input
-        id="major"
-        class="legend-shape grey"
-        type="checkbox"
-        :checked="props.values.major"
-        @change="onChange('major', $event)"
-      />
-      <label for="major">Major</label>
+    <div class="legend-group">
+      <div class="legend-item">
+        <input
+          id="pentatonic"
+          class="legend-shape"
+          type="checkbox"
+          :checked="props.values.pentatonic"
+          @change="onChange('pentatonic', $event)"
+        />
+        <label for="pentatonic">Pentatonic</label>
+      </div>
+      <div class="legend-item">
+        <input
+          id="major"
+          class="legend-shape grey"
+          type="checkbox"
+          :checked="props.values.major"
+          @change="onChange('major', $event)"
+        />
+        <label for="major">Major</label>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-type LegendValues = {
-  root: boolean;
-  pentatonic: boolean;
-  major: boolean;
-};
+import type { LegendValues } from '../types';
 
 const props = defineProps<{
   values: LegendValues;
@@ -61,9 +71,15 @@ function onChange(key: keyof LegendValues, event: Event): void {
 <style lang="css">
 .legend {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   justify-content: center;
   align-items: center;
+}
+
+.legend-group {
+  display: flex;
+  gap: 24px;
 }
 
 label {
@@ -114,7 +130,30 @@ label {
   border-radius: 2px;
 }
 
+.legend-shape.minor {
+  width: 20px;
+  height: 20px;
+  margin: -2px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
 .legend-shape.grey {
   background: var(--color-note-muted)
+}
+
+@media (max-width: 430px) {
+  .legend {
+    gap: 8px 12px;
+  }
+
+  .legend-group {
+    gap: 12px;
+  }
+
+  .legend-item {
+    gap: 5px;
+    font-size: 12px;
+  }
 }
 </style>

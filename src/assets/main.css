@@ -1,18 +1,23 @@
 @import './base.css';
 
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
 header, footer {
+  flex: none;
   padding: 1rem;
   line-height: 1;
   text-align: center;
-  position: sticky;
-  z-index: 10;
 }
 
 header {
   background-color: var(--color-note);
   color: var(--color-background);
   padding: 0.5rem 1rem;
-  top: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -26,13 +31,18 @@ header .title {
 footer {
   background-color: var(--color-note-muted);
   color: var(--color-background);
-  bottom: 0;
 }
 
+/* Row maximum matches the unscaled board height in Pattern.vue */
 main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-auto-rows: minmax(90px, 126px);
+  align-content: center;
+  gap: 1.75rem;
+  padding: 1rem 0;
   font-weight: normal;
 }
 
@@ -46,4 +56,10 @@ a {
 
 a:hover {
   border-color: var(--color-border-hover);
+}
+
+@media (max-width: 430px) {
+  footer {
+    padding: 1rem 0.5rem;
+  }
 }
